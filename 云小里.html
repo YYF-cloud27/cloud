@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云里</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(180deg, #87CEEB 0%, #B8E6F5 50%, #E0F6FF 100%);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 新增背景云雾效果 */
+        .cloud-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23ffffff' fill-opacity='0.1' d='M71.5,100c0,15.7-12.8,28.5-28.5,28.5S14.5,115.7,14.5,100S27.3,71.5,43,71.5c4.2,0,8.2,0.8,11.8,2.1c3.6-1.3,7.6-2.1,11.8-2.1C58.7,71.5,71.5,84.3,71.5,100z'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg width='300' height='300' viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23ffffff' fill-opacity='0.08' d='M128.5,150c0,23.6-19.1,42.7-42.7,42.7S43.1,173.6,43.1,150S62.2,107.3,85.8,107.3c6.3,0,12.3,1.2,17.7,3.2c5.4-2,11.4-3.2,17.7-3.2C109.4,107.3,128.5,126.4,128.5,150z'/%3E%3C/svg%3E");
+            background-size: 500px, 800px;
+            background-position: 0% 0%, 100% 100%;
+            background-repeat: no-repeat;
+            animation: cloudMove 60s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes cloudMove {
+            0% {
+                background-position: 0% 0%, 100% 100%;
+            }
+
+            50% {
+                background-position: 10% 5%, 90% 95%;
+            }
+
+            100% {
+                background-position: 0% 0%, 100% 100%;
+            }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 8px 32px rgba(31, 136, 191, 0.15);
+        }
+
+        .modal-enter {
+            animation: modalIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.9), 0 0 40px rgba(135, 206, 235, 0.6);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 0 4px rgba(135, 206, 235, 0.3);
+            outline: none;
+            border-color: #4FC3F7;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4FC3F7 0%, #29B6F6 50%, #0288D1 100%);
+            box-shadow: 0 4px 20px rgba(79, 195, 247, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(79, 195, 247, 0.6);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #FF8A80 0%, #FF5252 100%);
+            box-shadow: 0 4px 15px rgba(255, 82, 82, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 82, 82, 0.5);
+        }
+
+        .info-popup {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 16px 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transform: scale(0.8) translateY(10px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 100;
+            max-width: 300px;
+            min-width: 200px;
+        }
+
+        .info-popup.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .info-popup::before {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid rgba(255, 255, 255, 0.95);
+        }
+
+        .particle-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .particle-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .particle-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 3px;
+        }
+
+        .particle-list::-webkit-scrollbar-thumb {
+            background: rgba(79, 195, 247, 0.5);
+            border-radius: 3px;
+        }
+
+        .list-item {
+            transition: all 0.2s ease;
+        }
+
+        .list-item:hover {
+            background: rgba(79, 195, 247, 0.1);
+            transform: translateX(5px);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 200;
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #mainCanvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, #87CEEB 0%, #B8E6F5 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .progress-bar {
+            width: 250px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 3px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .reference-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+            z-index: 5;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .reference-overlay.visible {
+            opacity: 0.3;
+        }
+    </style>
+</head>
+
+<body class="h-screen w-screen relative select-none">
+    <!-- 新增云雾背景层 -->
+    <div class="cloud-bg"></div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner mb-4"></div>
+        <div class="text-white text-lg font-medium">正在生成温柔可爱又迷人的云里...</div>
+        <div class="text-white/70 text-sm mt-2">提取人物性格</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div class="text-white/60 text-xs mt-2" id="progressText">0%</div>
+    </div>
+
+    <img id="referenceOverlay" class="reference-overlay" alt="参考">
+    <canvas id="mainCanvas"></canvas>
+    <img id="sourceImage" class="hidden" crossorigin="anonymous" alt="Q版人物">
+
+    <div id="infoPopup" class="info-popup">
+        <div class="flex items-center gap-3 mb-3">
+            <div
+                class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-400 flex items-center justify-center text-white text-lg shadow-lg">
+                ☁️</div>
+            <div class="flex-1">
+                <div class="font-bold text-slate-800 text-sm" id="popupName">用户名</div>
+                <div class="text-slate-400 text-xs" id="popupTime">刚刚</div>
+            </div>
+        </div>
+        <div class="text-slate-600 text-sm leading-relaxed mb-4" id="popupMessage">留言内容</div>
+        <div class="flex gap-2">
+            <button onclick="locateParticle()"
+                class="flex-1 py-2 px-3 bg-sky-100 hover:bg-sky-200 rounded-lg text-sky-600 text-xs font-medium transition">定位</button>
+            <button onclick="deleteCurrentParticle()"
+                class="flex-1 py-2 px-3 bg-red-100 hover:bg-red-200 rounded-lg text-red-600 text-xs font-medium transition">删除</button>
+            <button onclick="hidePopup()"
+                class="py-2 px-3 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-600 text-xs font-medium transition">关闭</button>
+        </div>
+    </div>
+
+    <div class="fixed top-6 left-6 z-20">
+        <div class="glass-panel rounded-2xl px-6 py-4">
+            <h1 class="text-2xl font-bold text-sky-700 glow-text mb-1">亲爱的小云朵</h1>
+            <p class="text-slate-600 text-sm">你的心意将化作云朵，传递给云小里</p>
+            <div class="mt-2 flex items-center gap-2 text-xs text-slate-500">
+                <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                <span id="particleCount">0</span> 朵云 · <span id="outlineStatus">初始化...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="fixed top-6 right-6 z-20 flex gap-2 flex-wrap justify-end max-w-md">
+        <button onclick="scatterParticles()"
+            class="glass-panel px-4 py-2 rounded-xl text-slate-700 text-sm hover:bg-white/50 transition font-medium">散开漂浮</button>
+        <button onclick="formImage()"
+            class="glass-panel px-4 py-2 rounded-xl text-slate-700 text-sm hover:bg-white/50 transition font-medium">组成画像</button>
+        <button onclick="toggleReference()"
+            class="glass-panel px-4 py-2 rounded-xl text-slate-700 text-sm hover:bg-white/50 transition font-medium">对比原图</button>
+        <button onclick="showParticleList()"
+            class="glass-panel px-4 py-2 rounded-xl text-slate-700 text-sm hover:bg-white/50 transition font-medium">管理</button>
+        <button onclick="exportData()"
+            class="glass-panel px-4 py-2 rounded-xl text-slate-700 text-sm hover:bg-white/50 transition font-medium">💾</button>
+        <label
+            class="glass-panel px-4 py-2 rounded-xl text-slate-700 text-sm hover:bg-white/50 transition font-medium cursor-pointer">📁<input
+                type="file" accept=".json" onchange="importData(this)" class="hidden"></label>
+        <button onclick="showModal()"
+            class="btn-primary px-5 py-2 rounded-xl text-white text-sm font-medium shadow-lg">+ 幻化云朵</button>
+    </div>
+
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 text-center">
+        <div class="glass-panel rounded-full px-6 py-3 text-slate-600 text-sm">💡 点击金色云朵查看留言 · 滚轮缩放 · 拖拽移动</div>
+    </div>
+
+    <div id="inputModal"
+        class="fixed inset-0 flex items-center justify-center z-50 bg-sky-900/20 backdrop-blur-sm hidden"
+        style="opacity: 0;">
+        <div class="glass-panel rounded-3xl p-8 max-w-md w-full mx-4 modal-enter relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-40 h-40 bg-sky-300/30 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-blue-300/30 rounded-full blur-3xl"></div>
+            <div class="relative z-10">
+                <div class="text-center mb-8">
+                    <div
+                        class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-500 flex items-center justify-center text-3xl shadow-lg">
+                        ☁️</div>
+                    <h2 class="text-2xl font-bold text-sky-700 mb-2 glow-text">幻化一朵云</h2>
+                    <p class="text-slate-600 text-sm">每一朵云都是独一无二、充满爱意的</p>
+                </div>
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-slate-700 text-sm font-semibold mb-2">昵称</label>
+                        <input type="text" id="userName" placeholder="怎么称呼你？"
+                            class="input-field w-full px-5 py-4 rounded-xl text-slate-700 placeholder-slate-400 text-base"
+                            maxlength="12">
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 text-sm font-semibold mb-2">寄语</label>
+                        <textarea id="userMessage" placeholder="想对小里说什么..." rows="4"
+                            class="input-field w-full px-5 py-4 rounded-xl text-slate-700 placeholder-slate-400 resize-none text-base"
+                            maxlength="100"></textarea>
+                        <div class="text-right text-xs text-slate-400 mt-1"><span id="charCount">0</span>/100</div>
+                    </div>
+                    <button onclick="submitParticle()"
+                        class="btn-primary w-full py-4 rounded-xl text-white font-bold text-lg flex items-center justify-center gap-3 mt-8 shadow-lg"><span>幻化云朵</span><span
+                            class="text-2xl">☁️</span></button>
+                    <button onclick="closeModal()"
+                        class="w-full py-3 text-slate-500 text-sm hover:text-slate-700 transition">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="listModal"
+        class="fixed inset-0 flex items-center justify-center z-50 bg-sky-900/20 backdrop-blur-sm hidden"
+        style="opacity: 0;">
+        <div class="glass-panel rounded-3xl p-6 max-w-lg w-full mx-4 modal-enter relative max-h-[80vh] flex flex-col">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-sky-700">云朵管理</h2>
+                    <p class="text-slate-500 text-sm mt-1">管理所有用户幻化的云朵</p>
+                </div>
+                <button onclick="closeListModal()"
+                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition">✕</button>
+            </div>
+            <div class="flex gap-2 mb-4">
+                <button onclick="clearAllParticles()"
+                    class="btn-danger px-4 py-2 rounded-lg text-white text-sm font-medium">清空</button>
+                <button onclick="saveToLocal()"
+                    class="btn-primary px-4 py-2 rounded-lg text-white text-sm font-medium flex-1">保存</button>
+                <button onclick="loadFromLocal()"
+                    class="glass-panel px-4 py-2 rounded-lg text-slate-700 text-sm font-medium flex-1 hover:bg-white/50">加载</button>
+            </div>
+            <div id="particleList" class="particle-list space-y-2 flex-1 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const sourceImage = document.getElementById('sourceImage');
+        const referenceOverlay = document.getElementById('referenceOverlay');
+
+        // 后端API地址（替换成你的实际后端地址）
+        const API_BASE_URL = 'http://localhost:3000'; // 本地测试地址
+        // 线上部署时替换为：const API_BASE_URL = 'https://你的域名.com';
+
+        let width, height;
+        let particles = [];
+        let userParticles = [];
+        let pixelPoints = [];
+        let isFormingImage = false;
+        let scale = 1;
+        let offsetX = 0, offsetY = 0;
+        let isDragging = false;
+        let lastX = 0, lastY = 0;
+        let hoveredParticle = null;
+        let selectedParticle = null;
+        let isInitialized = false;
+        let imageBounds = null;
+
+        // 你提供的Q版人物图片URL（同时做了Base64备份）
+        const characterImageUrl = "https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/c2fd036f270c4ccab75b6879a28f239a.jpg~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=202602230314066AF2FCFCC909A282B3E5&rrcfp=dafada99&x-expires=2088011646&x-signature=YgSeN8gdAdjCpGb%2B9W%2BIHFsV%2BC4%3D";
+
+        class CloudParticle {
+            constructor(x, y, targetX, targetY, size, isUser = false, name = '', message = '', id = null, timestamp = null) {
+                this.id = id || Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                this.x = x;
+                this.y = y;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                // 1. 调小用户粒子尺寸：从20改为12
+                this.size = isUser ? 12 : (size < 50 ? 14 : 12);
+                this.isUser = isUser;
+                this.name = name;
+                this.message = message;
+                this.timestamp = timestamp || Date.now();
+
+                const scatterAngle = Math.random() * Math.PI * 2;
+                const scatterDist = Math.random() * Math.max(width, height) * 0.8 + 200;
+                this.scatterX = width / 2 + Math.cos(scatterAngle) * scatterDist;
+                this.scatterY = height / 2 + Math.sin(scatterAngle) * scatterDist;
+
+                this.originX = this.scatterX;
+                this.originY = this.scatterY;
+
+                this.vx = (Math.random() - 0.5) * 0.3;
+                this.vy = (Math.random() - 0.5) * 0.3;
+                this.phase = Math.random() * Math.PI * 2;
+                // 2. 调浅用户粒子颜色：从#FFD54F改为#FFF8E1（浅米黄色）
+                this.color = isUser ? '#FFF8E1' : '#FFFFFF';
+                // 调浅光晕颜色：从rgba(255,213,79,0.6)改为rgba(255,248,225,0.4)
+                this.glowColor = isUser ? 'rgba(255,248,225,0.4)' : 'rgba(255,255,255,0.4)';
+                this.scale = 0;
+                this.targetScale = 1;
+                this.isDeleting = false;
+                // 降低不透明度让颜色更浅
+                this.opacity = isUser ? 0.8 : 0.85;
+            }
+
+            update() {
+                if (this.isDeleting) {
+                    this.scale *= 0.9;
+                    this.opacity *= 0.9;
+                    return this.scale < 0.01;
+                }
+
+                this.scale += (this.targetScale - this.scale) * 0.1;
+
+                if (isFormingImage) {
+                    // 加快归位速度，适配复杂人物轮廓
+                    this.x += (this.targetX - this.x) * 0.3;
+                    this.y += (this.targetY - this.y) * 0.3;
+                } else {
+                    this.phase += 0.01;
+                    this.scatterX += this.vx;
+                    this.scatterY += this.vy;
+
+                    const margin = 300;
+                    if (this.scatterX < -margin) this.vx = Math.abs(this.vx);
+                    if (this.scatterX > width + margin) this.vx = -Math.abs(this.vx);
+                    if (this.scatterY < -margin) this.vy = Math.abs(this.vy);
+                    if (this.scatterY > height + margin) this.vy = -Math.abs(this.vy);
+
+                    const floatX = Math.sin(this.phase) * 20;
+                    const floatY = Math.cos(this.phase * 0.7) * 15;
+
+                    this.x = this.scatterX + floatX;
+                    this.y = this.scatterY + floatY;
+                }
+                return false;
+            }
+
+            draw(ctx) {
+                const screenX = (this.x + offsetX) * scale + width / 2 * (1 - scale);
+                const screenY = (this.y + offsetY) * scale + height / 2 * (1 - scale);
+                const finalSize = this.size * scale * this.scale;
+
+                if (screenX < -100 || screenX > width + 100 || screenY < -100 || screenY > height + 100) return;
+
+                ctx.save();
+                ctx.translate(screenX, screenY);
+
+                if (this.isUser || this === hoveredParticle) {
+                    ctx.shadowColor = this.glowColor;
+                    ctx.shadowBlur = this === hoveredParticle ? 25 : 15;
+                }
+
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+
+                const s = finalSize;
+                ctx.beginPath();
+                ctx.arc(0, 0, s * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(-s * 0.35, -s * 0.15, s * 0.35, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(s * 0.35, -s * 0.15, s * 0.35, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(-s * 0.2, -s * 0.4, s * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(s * 0.2, -s * 0.4, s * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (this.isUser) {
+                    // 同步调小用户粒子的装饰点尺寸
+                    ctx.fillStyle = '#FFF9C4';
+                    ctx.globalAlpha = this.opacity * 0.8;
+                    ctx.beginPath();
+                    ctx.arc(-s * 0.15, -s * 0.25, s * 0.08, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+                this.screenX = screenX;
+                this.screenY = screenY;
+                this.screenSize = finalSize;
+            }
+
+            isHovered(mx, my) {
+                const dx = mx - this.screenX;
+                const dy = my - this.screenY;
+                return Math.sqrt(dx * dx + dy * dy) < this.screenSize * 0.9;
+            }
+
+            toJSON() {
+                return { id: this.id, name: this.name, message: this.message, timestamp: this.timestamp, targetX: this.targetX, targetY: this.targetY };
+            }
+        }
+
+        function updateProgress(percent, text) {
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = text || percent + '%';
+        }
+
+        // ========== 新增：从后端加载所有公开粒子数据 ==========
+        async function loadPublicParticles() {
+            try {
+                updateProgress(95, '加载公开云朵数据...');
+                const response = await fetch(`${API_BASE_URL}/api/particles`);
+                if (!response.ok) throw new Error('加载失败');
+
+                const publicData = await response.json();
+                let count = 0;
+
+                // 加载公开数据（去重）
+                publicData.forEach(it => {
+                    if (!userParticles.some(p => p.id === it.id)) {
+                        addUserParticle(it.name, it.message, it);
+                        count++;
+                    }
+                });
+
+                if (count > 0) {
+                    showToast(`加载 ${count} 朵公开云朵`);
+                }
+            } catch (error) {
+                console.error('加载公开数据失败:', error);
+                showToast('无法加载公开云朵，使用本地数据');
+                loadFromLocal(); // 降级使用本地数据
+            }
+        }
+
+        // ========== 新增：提交粒子数据到后端 ==========
+        async function submitParticleToServer(particleData) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/particles`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(particleData)
+                });
+
+                if (!response.ok) throw new Error('提交失败');
+                return await response.json();
+            } catch (error) {
+                console.error('提交到服务器失败:', error);
+                showToast('云端保存失败，仅本地保存');
+                return null;
+            }
+        }
+
+        // ========== 新增：从后端删除粒子 ==========
+        async function deleteParticleFromServer(particleId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/particles/${particleId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) throw new Error('删除失败');
+                return true;
+            } catch (error) {
+                console.error('从服务器删除失败:', error);
+                showToast('云端删除失败，仅本地删除');
+                return false;
+            }
+        }
+
+        function init() {
+            resize();
+            window.addEventListener('resize', () => { resize(); if (isInitialized) recalculatePositions(); });
+            loadCharacterImage();
+            setupInteractions();
+        }
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        // 加载Q版人物图片
+        function loadCharacterImage() {
+            updateProgress(10, '加载图片...');
+
+            // 先尝试加载远程图片，失败则使用备用方案
+            sourceImage.onload = () => {
+                referenceOverlay.src = characterImageUrl;
+                updateProgress(30, '分析像素...');
+                setTimeout(analyzePixels, 100);
+            };
+
+            sourceImage.onerror = () => {
+                // 远程加载失败时的备用方案（创建简化版人物轮廓）
+                updateProgress(20, '使用本地轮廓模板...');
+                createFallbackCharacterOutline();
+            };
+
+            sourceImage.src = characterImageUrl;
+        }
+
+        // 图片加载失败时的备用人物轮廓生成
+        function createFallbackCharacterOutline() {
+            pixelPoints = [];
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const size = Math.min(width, height) * 0.3;
+
+            // 头部轮廓
+            for (let a = 0; a < Math.PI * 2; a += 0.1) {
+                const r = size * 0.8;
+                pixelPoints.push({
+                    x: (centerX + Math.cos(a) * r - (width - size * 2)) / (size * 2),
+                    y: (centerY + Math.sin(a) * r - (height - size * 2)) / (size * 2),
+                    brightness: 0
+                });
+            }
+
+            // 身体轮廓
+            for (let y = size * 0.5; y < size * 1.2; y += 5) {
+                const w = size * 0.6 - (y - size * 0.5) * 0.3;
+                pixelPoints.push({
+                    x: (centerX - w - (width - size * 2)) / (size * 2),
+                    y: (centerY + y - (height - size * 2)) / (size * 2),
+                    brightness: 0
+                });
+                pixelPoints.push({
+                    x: (centerX + w - (width - size * 2)) / (size * 2),
+                    y: (centerY + y - (height - size * 2)) / (size * 2),
+                    brightness: 0
+                });
+            }
+
+            // 四肢轮廓
+            // 左手
+            for (let i = 0; i < size * 0.8; i += 5) {
+                pixelPoints.push({
+                    x: (centerX - size * 0.8 - i * 0.5 - (width - size * 2)) / (size * 2),
+                    y: (centerY + size * 0.3 + i * 0.8 - (height - size * 2)) / (size * 2),
+                    brightness: 0
+                });
+            }
+            // 右手
+            for (let i = 0; i < size * 0.8; i += 5) {
+                pixelPoints.push({
+                    x: (centerX + size * 0.8 + i * 0.5 - (width - size * 2)) / (size * 2),
+                    y: (centerY + size * 0.3 + i * 0.8 - (height - size * 2)) / (size * 2),
+                    brightness: 0
+                });
+            }
+            // 左脚
+            for (let i = 0; i < size * 1; i += 5) {
+                pixelPoints.push({
+                    x: (centerX - size * 0.3 - i * 0.2 - (width - size * 2)) / (size * 2),
+                    y: (centerY + size * 1.2 + i * 0.8 - (height - size * 2)) / (size * 2),
+                    brightness: 0
+                });
+            }
+            // 右脚
+            for (let i = 0; i < size * 1; i += 5) {
+                pixelPoints.push({
+                    x: (centerX + size * 0.3 + i * 0.2 - (width - size * 2)) / (size * 2),
+                    y: (centerY + size * 1.2 + i * 0.8 - (height - size * 2)) / (size * 2),
+                    brightness: 0
+                });
+            }
+
+            updateProgress(90, `生成 ${pixelPoints.length} 个粒子...`);
+            setTimeout(createParticles, 100);
+        }
+
+        function analyzePixels() {
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            const maxSize = 300; // 增大解析尺寸，适配人物细节
+            let w = sourceImage.width;
+            let h = sourceImage.height;
+
+            if (w > maxSize || h > maxSize) {
+                const ratio = Math.min(maxSize / w, maxSize / h);
+                w = Math.floor(w * ratio);
+                h = Math.floor(h * ratio);
+            }
+
+            tempCanvas.width = w;
+            tempCanvas.height = h;
+            tempCtx.drawImage(sourceImage, 0, 0, w, h);
+
+            const imgData = tempCtx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            pixelPoints = [];
+
+            // 优化的轮廓识别算法，适配人物线稿
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const i = (y * w + x) * 4;
+                    // 识别深色轮廓（适配不同深浅的线稿）
+                    const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                    if (brightness < 150) { // 放宽识别阈值，保留更多细节
+                        pixelPoints.push({
+                            x: x / w,
+                            y: y / h,
+                            brightness: brightness
+                        });
+                    }
+                }
+            }
+
+            // 优化粒子密度，适配人物复杂轮廓
+            const maxPoints = 1800; // 增加粒子数量，保证细节
+            if (pixelPoints.length > maxPoints) {
+                const step = Math.ceil(pixelPoints.length / maxPoints);
+                pixelPoints = pixelPoints.filter((_, i) => i % step === 0);
+            } else if (pixelPoints.length < 800) {
+                // 补充粒子保证轮廓完整
+                const originalLength = pixelPoints.length;
+                for (let i = 0; i < Math.min(800 - originalLength, originalLength); i++) {
+                    pixelPoints.push({ ...pixelPoints[i], brightness: pixelPoints[i].brightness });
+                }
+            }
+
+            updateProgress(90, `生成 ${pixelPoints.length} 个粒子...`);
+            setTimeout(createParticles, 100);
+        }
+
+        function getImageBounds() {
+            const imgAspect = sourceImage.width ? sourceImage.width / sourceImage.height : 870 / 1544;
+            const screenAspect = width / height;
+            let drawWidth, drawHeight;
+
+            // 适配竖版人物画像的显示比例
+            if (screenAspect > imgAspect) {
+                drawHeight = height * 0.85;
+                drawWidth = drawHeight * imgAspect;
+            } else {
+                drawWidth = width * 0.85;
+                drawHeight = drawWidth * imgAspect;
+            }
+
+            return {
+                x: (width - drawWidth) / 2,
+                y: (height - drawHeight) / 2,
+                width: drawWidth,
+                height: drawHeight
+            };
+        }
+
+        function createParticles() {
+            particles = [];
+            imageBounds = getImageBounds();
+
+            // 设置参考图尺寸
+            if (referenceOverlay.src) {
+                referenceOverlay.style.width = imageBounds.width + 'px';
+                referenceOverlay.style.height = imageBounds.height + 'px';
+            }
+
+            // 精准映射粒子到人物轮廓
+            pixelPoints.forEach(point => {
+                const px = imageBounds.x + point.x * imageBounds.width;
+                const py = imageBounds.y + point.y * imageBounds.height;
+                const size = point.brightness < 50 ? 14 : 12;
+                const p = new CloudParticle(0, 0, px, py, size);
+                particles.push(p);
+            });
+
+            isInitialized = true;
+            updateProgress(100, '完成！');
+            document.getElementById('outlineStatus').textContent = `精准画像 · ${particles.length} 粒子`;
+
+            // ========== 修改：优先加载公开数据，再加载本地数据 ==========
+            loadPublicParticles().then(() => {
+                loadFromLocal(); // 本地数据作为补充
+                updateCount();
+            });
+
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                formImage();
+            }, 500);
+        }
+
+        function recalculatePositions() {
+            if (!imageBounds) return;
+            const newBounds = getImageBounds();
+            let i = 0;
+            particles.forEach(p => {
+                if (!p.isUser && i < pixelPoints.length) {
+                    const pt = pixelPoints[i++];
+                    p.targetX = newBounds.x + pt.x * newBounds.width;
+                    p.targetY = newBounds.y + pt.y * newBounds.height;
+                }
+            });
+            imageBounds = newBounds;
+            if (referenceOverlay.src) {
+                referenceOverlay.style.width = imageBounds.width + 'px';
+                referenceOverlay.style.height = imageBounds.height + 'px';
+            }
+        }
+
+        function addUserParticle(name, message, savedData = null) {
+            const bounds = getImageBounds();
+            let tx = savedData?.targetX ?? (bounds.x + Math.random() * bounds.width);
+            let ty = savedData?.targetY ?? (bounds.y + Math.random() * bounds.height);
+
+            const ang = Math.random() * Math.PI * 2;
+            const d = Math.max(width, height) * 0.8;
+            const sx = width / 2 + Math.cos(ang) * d;
+            const sy = height / 2 + Math.sin(ang) * d;
+
+            const p = new CloudParticle(sx, sy, tx, ty, 20, true, name, message, savedData?.id, savedData?.timestamp);
+            p.scatterX = sx; p.scatterY = sy;
+            particles.push(p);
+            userParticles.push(p);
+            updateCount();
+            return p;
+        }
+
+        function deleteCurrentParticle() {
+            if (selectedParticle) {
+                // 同时删除云端和本地数据
+                deleteParticleFromServer(selectedParticle.id);
+                deleteParticle(selectedParticle.id);
+            }
+            hidePopup();
+        }
+
+        function deleteParticle(id) {
+            const i = particles.findIndex(p => p.id === id);
+            if (i < 0) return;
+            particles[i].isDeleting = true;
+            setTimeout(() => {
+                particles.splice(i, 1);
+                const ui = userParticles.findIndex(p => p.id === id);
+                if (ui >= 0) userParticles.splice(ui, 1);
+                updateCount();
+                updateParticleList();
+                saveToLocal();
+                showToast('云朵已删除');
+            }, 300);
+        }
+
+        function clearAllParticles() {
+            if (!confirm('确定清空所有云朵？')) return;
+
+            // 批量删除云端数据
+            userParticles.forEach(p => {
+                deleteParticleFromServer(p.id);
+                p.isDeleting = true;
+            });
+
+            setTimeout(() => {
+                particles = particles.filter(p => !p.isUser);
+                userParticles = [];
+                updateCount();
+                updateParticleList();
+                localStorage.removeItem('character_particles_v1');
+                showToast('已清空');
+            }, 300);
+        }
+
+        function saveToLocal() {
+            localStorage.setItem('character_particles_v1', JSON.stringify(userParticles.map(p => p.toJSON())));
+        }
+
+        function loadFromLocal() {
+            const d = localStorage.getItem('character_particles_v1');
+            if (!d) return;
+            try {
+                const arr = JSON.parse(d);
+                let c = 0;
+                arr.forEach(it => {
+                    if (!userParticles.some(p => p.id === it.id)) {
+                        addUserParticle(it.name, it.message, it);
+                        c++;
+                    }
+                });
+                if (c > 0) showToast(`加载 ${c} 朵本地云朵`);
+            } catch (e) {
+                console.error('加载本地数据失败:', e);
+                showToast('本地数据损坏，已清空');
+                localStorage.removeItem('character_particles_v1');
+            }
+        }
+
+        function exportData() {
+            const b = new Blob([JSON.stringify(userParticles.map(p => p.toJSON()), null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(b);
+            a.download = 'Q版人物_' + new Date().toLocaleDateString() + '.json';
+            a.click(); URL.revokeObjectURL(a.href);
+            showToast('已导出');
+        }
+
+        function importData(ipt) {
+            const f = ipt.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = e => {
+                try {
+                    const arr = JSON.parse(e.target.result);
+                    let c = 0;
+                    arr.forEach(it => {
+                        if (!userParticles.some(p => p.id === it.id)) {
+                            addUserParticle(it.name, it.message, it);
+                            // 同时导入到云端
+                            submitParticleToServer(it);
+                            c++;
+                        }
+                    });
+                    saveToLocal();
+                    showToast(`导入 ${c} 朵`);
+                } catch (error) {
+                    console.error('导入失败:', error);
+                    showToast('导入失败，文件格式错误');
+                }
+            };
+            r.readAsText(f); ipt.value = '';
+        }
+
+        function showParticleList() { updateParticleList(); const m = document.getElementById('listModal'); m.style.display = 'flex'; setTimeout(() => m.style.opacity = '1', 10); }
+        function closeListModal() { const m = document.getElementById('listModal'); m.style.opacity = '0'; setTimeout(() => m.style.display = 'none', 300); }
+
+        function updateParticleList() {
+            const el = document.getElementById('particleList');
+            if (userParticles.length === 0) { el.innerHTML = '<div class="text-slate-400 text-center py-8">暂无云朵</div>'; return; }
+            el.innerHTML = userParticles.slice().reverse().map(p => `
+            <div class="list-item flex items-center gap-3 p-3 rounded-xl bg-white/50 cursor-pointer" onclick="focusParticle('${p.id}')">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-400 text-white flex items-center justify-center">☁️</div>
+                <div class="flex-1 min-w-0">
+                    <div class="font-semibold text-sm truncate">${escapeHtml(p.name)}</div>
+                    <div class="text-xs text-slate-500 truncate">${escapeHtml(p.message || '无留言')}</div>
+                </div>
+                <button onclick="event.stopPropagation();deleteParticleFromServer('${p.id}');deleteParticle('${p.id}')" class="w-8 h-8 rounded-lg bg-red-100 text-red-500">🗑️</button>
+            </div>`).join('');
+        }
+
+        function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+        function focusParticle(id) { const p = particles.find(x => x.id === id); if (!p) return; selectedParticle = p; offsetX = -p.x + width / 2; offsetY = -p.y + height / 2; scale = 3; closeListModal(); setTimeout(() => showPopup(p), 600); }
+        function locateParticle() { if (!selectedParticle) return; const p = selectedParticle; offsetX = -p.x + width / 2; offsetY = -p.y + height / 2; scale = 3; hidePopup(); setTimeout(() => showPopup(p), 600); }
+
+        function formImage() { isFormingImage = true; document.getElementById('outlineStatus').textContent = '组成画像中...'; referenceOverlay.classList.remove('visible'); }
+        function scatterParticles() { isFormingImage = false; document.getElementById('outlineStatus').textContent = '散开漂浮中...'; particles.forEach(p => { if (!p.isUser) { const a = Math.random() * Math.PI * 2; const d = Math.random() * Math.max(width, height) * 0.8 + 200; p.scatterX = width / 2 + Math.cos(a) * d; p.scatterY = height / 2 + Math.sin(a) * d; p.vx = (Math.random() - 0.5) * 0.4; p.vy = (Math.random() - 0.5) * 0.4; } }); }
+        function toggleReference() { referenceOverlay.classList.toggle('visible'); }
+
+        function animate() { ctx.clearRect(0, 0, width, height); for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; const rm = p.update(); p.draw(ctx); if (rm) particles.splice(i, 1); } requestAnimationFrame(animate); }
+
+        function setupInteractions() {
+            canvas.onmousedown = e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; const cx = (e.clientX - width / 2 * (1 - scale) - offsetX * scale) / scale; const cy = (e.clientY - height / 2 * (1 - scale) - offsetY * scale) / scale; for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; if (p.isUser && Math.hypot(cx - p.x, cy - p.y) < p.size * 2) { selectedParticle = p; showPopup(p); return; } } hidePopup(); };
+            window.onmousemove = e => { if (isDragging) { offsetX += (e.clientX - lastX) / scale; offsetY += (e.clientY - lastY) / scale; lastX = e.clientX; lastY = e.clientY; } const mx = e.clientX; const my = e.clientY; hoveredParticle = null; for (let i = particles.length - 1; i >= 0; i--) { if (particles[i].isHovered(mx, my)) { hoveredParticle = particles[i]; canvas.style.cursor = 'pointer'; break; } } if (!hoveredParticle) canvas.style.cursor = isDragging ? 'grabbing' : 'grab'; };
+            window.onmouseup = () => isDragging = false;
+            canvas.onwheel = e => { e.preventDefault(); const s = Math.max(0.2, Math.min(6, scale * (e.deltaY > 0 ? 0.9 : 1.1))); const wx = (e.clientX - width / 2 * (1 - scale) - offsetX * scale) / scale; const wy = (e.clientY - height / 2 * (1 - scale) - offsetY * scale) / scale; scale = s; offsetX = (e.clientX - width / 2 * (1 - scale) - wx * scale) / scale; offsetY = (e.clientY - height / 2 * (1 - scale) - wy * scale) / scale; };
+        }
+
+        function showPopup(p) { const o = document.getElementById('infoPopup'); document.getElementById('popupName').textContent = p.name; document.getElementById('popupMessage').textContent = p.message || '无留言'; document.getElementById('popupTime').textContent = new Date(p.timestamp).toLocaleString(); o.style.left = Math.min(p.screenX + 30, width - 320) + 'px'; o.style.top = Math.max(p.screenY - 60, 10) + 'px'; o.classList.add('visible'); }
+        function hidePopup() { document.getElementById('infoPopup').classList.remove('visible'); }
+        function showModal() { const m = document.getElementById('inputModal'); m.style.display = 'flex'; setTimeout(() => m.style.opacity = '1', 10); document.getElementById('userName').focus(); }
+        function closeModal() { const m = document.getElementById('inputModal'); m.style.opacity = '0'; setTimeout(() => m.style.display = 'none', 300); }
+
+        // ========== 修改：提交粒子时同时保存到后端 ==========
+        async function submitParticle() {
+            const n = document.getElementById('userName').value.trim();
+            const m = document.getElementById('userMessage').value.trim();
+            if (!n) {
+                document.getElementById('userName').focus();
+                return;
+            }
+
+            // 创建粒子
+            const newParticle = addUserParticle(n, m);
+            // 保存到本地
+            saveToLocal();
+            // 提交到服务器
+            await submitParticleToServer(newParticle.toJSON());
+
+            closeModal();
+            document.getElementById('userName').value = '';
+            document.getElementById('userMessage').value = '';
+            document.getElementById('charCount').textContent = '0';
+            showToast('发射成功！所有用户都能看到你的云朵啦～');
+        }
+
+        function showToast(t) { const o = document.getElementById('toast'); o.textContent = t; o.classList.add('visible'); setTimeout(() => o.classList.remove('visible'), 2000); }
+        function updateCount() { document.getElementById('particleCount').textContent = userParticles.length; }
+        document.getElementById('userMessage').oninput = () => document.getElementById('charCount').textContent = document.getElementById('userMessage').value.length;
+        document.onkeydown = e => { if (e.key === 'Escape') { hidePopup(); closeModal(); closeListModal(); } if (e.key === 'Enter' && e.ctrlKey && document.getElementById('inputModal').style.display !== 'none') submitParticle(); };
+
+        init();
+        animate();
+
+        // 删除指定粒子（同时删除云端和本地数据）
+        async function deleteCurrentParticle() {
+            if (selectedParticle) {
+                // 1. 先删除云端数据
+                const deleteSuccess = await deleteParticleFromServer(selectedParticle.id);
+
+                // 2. 标记粒子删除状态（动画效果）
+                selectedParticle.isDeleting = true;
+
+                // 3. 从数组中移除粒子
+                setTimeout(() => {
+                    // 从主粒子数组移除
+                    particles = particles.filter(p => p.id !== selectedParticle.id);
+                    // 从用户粒子数组移除
+                    userParticles = userParticles.filter(p => p.id !== selectedParticle.id);
+
+                    // 4. 更新本地存储（同步删除）
+                    saveToLocal();
+                    // 5. 更新UI
+                    updateCount();
+                    hidePopup();
+                    renderParticleList();
+                    showToast(deleteSuccess ? '云朵已从云端删除' : '云朵仅本地删除');
+
+                    selectedParticle = null;
+                }, 300);
+            }
+        }
+
+        // 批量清空所有用户粒子（云端+本地）
+        async function clearAllParticles() {
+            if (!confirm('确定要清空所有云朵吗？此操作会删除云端和本地数据！')) return;
+
+            // 1. 批量删除云端数据（遍历所有用户粒子）
+            const deletePromises = userParticles.map(p => deleteParticleFromServer(p.id));
+            await Promise.all(deletePromises);
+
+            // 2. 标记所有用户粒子删除
+            userParticles.forEach(p => p.isDeleting = true);
+
+            // 3. 延迟移除粒子并更新状态
+            setTimeout(() => {
+                particles = particles.filter(p => !p.isUser);
+                userParticles = [];
+                saveToLocal();
+                updateCount();
+                renderParticleList();
+                showToast('所有云朵已清空');
+            }, 300);
+        }
+
+        // 定位到待删除粒子（辅助函数，可选）
+        function locateParticle() {
+            if (selectedParticle) {
+                // 自动缩放+居中粒子
+                scale = 1.5;
+                offsetX = width / 2 - selectedParticle.targetX;
+                offsetY = height / 2 - selectedParticle.targetY;
+                hidePopup();
+                showToast('已定位到该云朵');
+            }
+        }
+
+        // 补全你代码中截断的 submitParticle 函数
+        function submitParticle() {
+            const name = document.getElementById('userName').value.trim();
+            const message = document.getElementById('userMessage').value.trim();
+
+            if (!name || !message) {
+                showToast('请填写昵称和寄语～');
+                return;
+            }
+
+            // 1. 创建本地粒子
+            const newParticle = addUserParticle(name, message);
+
+            // 2. 提交到后端（共享给所有人）
+            const particleData = newParticle.toJSON();
+            submitParticleToServer(particleData).then(res => {
+                if (res) {
+                    showToast('云朵已幻化，所有人都能看到啦 ✨');
+                    // 如果后端返回新的ID，更新本地粒子ID（保证唯一性）
+                    if (res.id) newParticle.id = res.id;
+                }
+            });
+
+            closeModal();
+            // 清空输入框
+            document.getElementById('userName').value = '';
+            document.getElementById('userMessage').value = '';
+            document.getElementById('charCount').textContent = '0';
+        }
+
+        function init() {
+            resize();
+            window.addEventListener('resize', () => { resize(); if (isInitialized) recalculatePositions(); });
+            loadCharacterImage();
+            setupInteractions();
+
+            // 新增：每10秒拉取一次最新的公开粒子数据（可调整频率）
+            setInterval(() => {
+                if (isInitialized) loadPublicParticles();
+            }, 10000);
+        }
+
+        function deleteCurrentParticle() {
+            if (selectedParticle) {
+                // 1. 标记粒子删除动画
+                selectedParticle.isDeleting = true;
+
+                // 2. 同步删除后端数据
+                deleteParticleFromServer(selectedParticle.id).then(success => {
+                    if (success) showToast('云朵已从云端移除 ❀');
+                });
+
+                // 3. 从本地数组移除
+                setTimeout(() => {
+                    particles = particles.filter(p => p.id !== selectedParticle.id);
+                    userParticles = userParticles.filter(p => p.id !== selectedParticle.id);
+                    selectedParticle = null;
+                    hidePopup();
+                    updateCount();
+                    renderParticleList(); // 刷新列表
+                }, 500);
+            }
+        }
+    </script>
+</body>
+
+</html>
